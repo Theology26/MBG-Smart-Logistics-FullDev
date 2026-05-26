@@ -1,11 +1,12 @@
 # ============================================================================
 # MBG Smart Logistics — AI Service Dockerfile (NVIDIA GPU)
 # ============================================================================
-# Base: NVIDIA CUDA 12.6 + Ubuntu 22.04
-# Target: RTX 5050 (8GB VRAM), 16GB RAM
+# Base: NVIDIA CUDA 12.8 + Ubuntu 22.04
+# Target: RTX 5050 (sm_120 / Blackwell), 8GB VRAM, 16GB RAM
+# NOTE: RTX 5050 requires PyTorch built for CUDA 12.8+ (sm_120 support)
 # ============================================================================
 
-FROM nvidia/cuda:12.6.3-devel-ubuntu22.04
+FROM nvidia/cuda:12.8.1-devel-ubuntu22.04
 
 # Prevent interactive prompts during package installation
 ENV DEBIAN_FRONTEND=noninteractive
@@ -34,18 +35,9 @@ RUN python3 -m pip install --upgrade pip setuptools wheel
 
 WORKDIR /app
 
-# Install PaddlePaddle GPU first (requires special index)
-RUN pip install paddlepaddle-gpu==3.1.0 \
-    -i https://www.paddlepaddle.org.cn/packages/stable/cu126/
-
-# Install PyTorch with CUDA 12.6 support
-RUN pip install torch --index-url https://download.pytorch.org/whl/cu126
-
-# Copy and install remaining requirements
+# Copy and install all requirements
 COPY requirements.txt .
-# Install everything except paddle and torch (already installed above)
-RUN grep -v -E "^(paddlepaddle|torch)" requirements.txt > requirements_filtered.txt \
-    && pip install --no-cache-dir -r requirements_filtered.txt
+RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy application code
 COPY app.py .

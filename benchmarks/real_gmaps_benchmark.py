@@ -1,3 +1,5 @@
+from pathlib import Path
+
 # -*- coding: utf-8 -*-
 """
 MBG Smart Logistics — OpenRouteService (ORS) API Benchmark
@@ -19,6 +21,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.patches as mpatches
 from tabulate import tabulate
+
+# Standalone ORS Greedy vs A2C chart (ieee_ors_benchmark.png).
+# For dockerized suite charts run: python benchmark_suite.py
 
 # ============================================================================
 #  CONFIG ORS API
@@ -315,7 +320,7 @@ def plot_results(g, a):
     fig.suptitle("MBG Smart Logistics -- OpenRouteService API Benchmark\nGreedy vs. A2C Inverse Urgency", fontsize=14, fontweight="bold", color="#1A1A2E", y=1.01)
     
     plt.tight_layout(rect=[0, 0.05, 1, 1])
-    out = "ieee_ors_benchmark.png"
+    out = str(Path(__file__).resolve().parent.parent / "documentation" / "benchmark_results" / "ieee_ors_benchmark.png")
     plt.savefig(out, dpi=300, bbox_inches="tight", facecolor=fig.get_facecolor())
     plt.close()
     print(f"[CHART] Saved: {out}")

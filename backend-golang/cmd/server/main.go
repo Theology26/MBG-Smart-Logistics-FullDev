@@ -7,6 +7,7 @@ import (
 	"backend-golang/internal/config"
 	"backend-golang/internal/database"
 	"backend-golang/internal/router"
+	"backend-golang/internal/services/ai"
 	"backend-golang/internal/services/osrm"
 	ws "backend-golang/internal/websocket"
 )
@@ -37,12 +38,15 @@ func main() {
 	// Initialize OSRM client for routing
 	osrmClient := osrm.NewClient(cfg.OSRMBaseURL)
 
+	// Initialize AI service client
+	aiClient := ai.NewClient(cfg.AIServiceURL)
+
 	// Initialize WebSocket hub for dashboard refresh notifications
 	hub := ws.NewHub()
 	go hub.Run()
 
 	// Setup Gin router with all routes, middleware, and services
-	r := router.Setup(dbCore, dbCustom, cfg, osrmClient, hub)
+	r := router.Setup(dbCore, dbCustom, cfg, osrmClient, aiClient, hub)
 
 	port := cfg.ServerPort
 	if port == "" {

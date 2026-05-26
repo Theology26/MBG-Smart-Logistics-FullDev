@@ -2,11 +2,14 @@
 // MBG Smart Logistics — API Service Constants
 // ============================================================================
 
+import { Platform } from 'react-native';
+
+// Override via .env: EXPO_PUBLIC_BACKEND_URL / EXPO_PUBLIC_AI_URL (physical device: use LAN IP)
+const DEFAULT_HOST = Platform.OS === 'android' ? '10.0.2.2' : '127.0.0.1';
+
 export const API_CONFIG = {
-  // Golang backend
-  BACKEND_URL: 'http://192.168.18.38:8080',      // ← Your Laptop's IP
-  // Python AI service
-  AI_SERVICE_URL: 'http://192.168.18.38:9000',   // ← Your Laptop's IP
+  BACKEND_URL: process.env.EXPO_PUBLIC_BACKEND_URL || `http://${DEFAULT_HOST}:8080`,
+  AI_SERVICE_URL: process.env.EXPO_PUBLIC_AI_URL || `http://${DEFAULT_HOST}:9000`,
 
   // Timeouts
   DEFAULT_TIMEOUT_MS: 30000,

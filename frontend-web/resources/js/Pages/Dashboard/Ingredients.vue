@@ -111,12 +111,11 @@ async function handleScan(event) {
   formData.append('file', file)
 
   try {
-    // 1. Scan via Llama Vision (FastAPI)
-    const visionRes = await axios.post('http://localhost:9000/vision/analyze/', formData, {
-      headers: { 'Content-Type': 'multipart/form-data' }
+    const visionRes = await axios.post(`${API_BASE_URL}/ai/vision/analyze`, formData, {
+      headers: { ...getHeaders(), 'Content-Type': 'multipart/form-data' }
     })
-    
-    const parsedIngredients = visionRes.data.ingredients || []
+    const visionPayload = visionRes.data.data || visionRes.data
+    const parsedIngredients = visionPayload.ingredients || []
     
     // 2. Simpan ke database via Golang Backend
     for (const item of parsedIngredients) {

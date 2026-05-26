@@ -95,7 +95,7 @@
 import { ref, onMounted } from 'vue'
 import AppLayout from '@/Layouts/AppLayout.vue'
 import axios from 'axios'
-import { API_BASE_URL } from '@/config'
+import { API_BASE_URL, AI_SERVICE_URL } from '@/config'
 
 const schedules = ref([])
 const menus = ref([])
@@ -137,12 +137,13 @@ async function submitSchedule(isCooked) {
     // Handle Nemotron AI calculation for manual menu
     if (form.value.manual_menu) {
       alert("Menghubungi AI Nemotron untuk mengklasifikasi " + form.value.manual_menu + "...");
-      const nemotronRes = await axios.post(`http://localhost:9000/decision/calculate-epsilon`, {
+      const nemotronRes = await axios.post(`${AI_SERVICE_URL}/decision/calculate-epsilon`, {
         menu_name: form.value.manual_menu
-      });
-      category = nemotronRes.data.category;
-      epsilon = nemotronRes.data.epsilon_score;
-      alert(`AI Nemotron: Kategori ${category}, Epsilon ${epsilon}\nAlasan: ${nemotronRes.data.reasoning}`);
+      }, { headers: getHeaders() });
+      const eps = nemotronRes.data;
+      category = eps.category;
+      epsilon = eps.epsilon_score;
+      alert(`AI Nemotron: Kategori ${category}, Epsilon ${epsilon}\nAlasan: ${eps.reasoning}`);
       
       // Save Menu to DB
       const newMenuRes = await axios.post(`${API_BASE_URL}/menus`, {
@@ -251,11 +252,10 @@ async function mintaSaranAI() {
       risk_level: i.name.toLowerCase().includes("santan") || i.name.toLowerCase().includes("daging") ? "tinggi" : "rendah"
     }));
     
-    const nemotronRes = await axios.post("http://localhost:9000/decision/suggest-menu", {
+    const nemotronRes = await axios.post(`${API_BASE_URL}/ai/decision/suggest-menu`, {
       ingredients: mappedIngredients
-    });
-    
-    aiSuggestion.value = nemotronRes.data;
+    }, { headers: getHeaders() });
+    aiSuggestion.value = nemotronRes.data.data || nemotronRes.data;
   } catch (e) {
     console.error("AI Error:", e);
     const detail = e.response?.data?.detail || e.message;

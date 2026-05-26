@@ -3,17 +3,20 @@ package handlers
 import (
 	"fmt"
 	"log"
+	"net/http"
+	"strconv"
 	"time"
 
 	"backend-golang/internal/config"
+	"backend-golang/internal/middleware"
 	"backend-golang/internal/models"
+	"backend-golang/internal/services/ai"
 	"backend-golang/internal/services/expiration"
 	"backend-golang/internal/services/gemini"
 	"backend-golang/internal/services/osrm"
 	ws "backend-golang/internal/websocket"
 
 	"github.com/gin-gonic/gin"
-	"github.com/golang-jwt/jwt/v5"
 	"golang.org/x/crypto/bcrypt"
 	"gorm.io/gorm"
 )
@@ -28,17 +31,19 @@ type Handler struct {
 	CustomDB *gorm.DB // SQLite (Customized Settings)
 	Config   *config.Config
 	Gemini   *gemini.Client
+	AI       *ai.Client
 	OSRM     *osrm.Client
 	WSHub    *ws.Hub
 }
 
 // NewHandler creates a new Handler with all dependencies injected.
-func NewHandler(dbCore *gorm.DB, dbCustom *gorm.DB, cfg *config.Config, osrmClient *osrm.Client, hub *ws.Hub) *Handler {
+func NewHandler(dbCore *gorm.DB, dbCustom *gorm.DB, cfg *config.Config, osrmClient *osrm.Client, aiClient *ai.Client, hub *ws.Hub) *Handler {
 	return &Handler{
 		DB:       dbCore,
 		CustomDB: dbCustom,
 		Config:   cfg,
 		Gemini:   gemini.NewClient(cfg.GeminiAPIKey, cfg.GeminiModel),
+		AI:       aiClient,
 		OSRM:     osrmClient,
 		WSHub:    hub,
 	}
@@ -77,7 +82,7 @@ func (h *Handler) Login(c *gin.Context) {
 		return
 	}
 
-	token, err := generateJWT(user.ID, user.Role, user.DapurID, h.Config)
+	token, err := middleware.GenerateToken(user.ID, user.Role, user.DapurID, h.Config)
 	if err != nil {
 		JSON(c, 500, "Failed to generate token", nil)
 		return
@@ -89,6 +94,7 @@ func (h *Handler) Login(c *gin.Context) {
 			"id": user.ID, "name": user.Name,
 			"email": user.Email, "role": user.Role,
 			"dapur_id": user.DapurID,
+			"school_id": user.SchoolID,
 		},
 	})
 }
@@ -140,7 +146,9 @@ func (h *Handler) GetSchools(c *gin.Context) {
 
 	var schools []models.School
 	query := h.DB.Order("name ASC")
-	if user.Role != "admin" && user.DapurID != nil {
+	if user.Role == "guru" && user.SchoolID != nil {
+		query = query.Where("id = ?", *user.SchoolID)
+	} else if user.Role != "admin" && user.DapurID != nil {
 		query = query.Where("dapur_id = ?", *user.DapurID)
 	}
 	query.Find(&schools)
@@ -174,6 +182,15 @@ func (h *Handler) UpdateSchool(c *gin.Context) {
 	if err := c.ShouldBindJSON(&school); err != nil {
 		JSON(c, 400, "Invalid request: "+err.Error(), nil)
 		return
+	}
+	userID, _ := c.Get("user_id")
+	var user models.User
+	h.DB.First(&user, "id = ?", userID)
+	if user.Role != "admin" && user.DapurID != nil {
+		if school.DapurID == nil || *school.DapurID != *user.DapurID {
+			JSON(c, 403, "Cannot update school outside your tenant", nil)
+			return
+		}
 	}
 	h.DB.Save(&school)
 	JSON(c, 200, "School updated", school)
@@ -256,8 +273,22 @@ func (h *Handler) DeleteIngredient(c *gin.Context) {
 // ============================================================================
 
 func (h *Handler) GetMenus(c *gin.Context) {
+	userID, _ := c.Get("user_id")
+	var user models.User
+	if err := h.DB.First(&user, "id = ?", userID).Error; err != nil {
+		JSON(c, 401, "User not found", nil)
+		return
+	}
+
 	var menus []models.Menu
-	h.DB.Order("name ASC").Find(&menus)
+	query := h.DB.Order("name ASC")
+	if user.Role != "admin" && user.DapurID != nil {
+		query = query.Where(
+			"id IN (SELECT DISTINCT menu_id FROM schedules WHERE dapur_id = ?)",
+			*user.DapurID,
+		)
+	}
+	query.Find(&menus)
 	JSON(c, 200, "Menus retrieved", menus)
 }
 
@@ -425,25 +456,23 @@ func (h *Handler) GetDeliveries(c *gin.Context) {
 	var deliveries []models.Delivery
 	query := h.DB.Preload("Schedule.Menu").Preload("School").Preload("Courier").Order("created_at DESC")
 
-	// Kurir: only see their own deliveries
+	// Role-based filtering
 	if userID, exists := c.Get("user_id"); exists {
-		if role, _ := c.Get("role"); role == "kurir" {
+		role, _ := c.Get("role")
+		if role == "kurir" {
 			query = query.Where("courier_id = ?", userID)
 		} else if role == "guru" {
 			var guru models.User
 			h.DB.First(&guru, "id = ?", userID)
 			if guru.SchoolID != nil {
 				query = query.Where("school_id = ?", *guru.SchoolID)
+			} else {
+				query = query.Where("1 = 0")
 			}
 		} else if role == "admin" || role == "dapur" {
-			// Admin/Dapur: only see deliveries belonging to couriers in their dapur
-			if dapurID, ok := c.Get("dapur_id"); ok && dapurID != nil {
-				// Get all courier IDs in this dapur
-				var courierIDs []uint
-				h.DB.Model(&models.User{}).Where("dapur_id = ? AND role = 'kurir'", dapurID).Pluck("id", &courierIDs)
-				if len(courierIDs) > 0 {
-					query = query.Where("courier_id IN ?", courierIDs)
-				}
+			if tid, ok := tenantDapurID(c); ok {
+				// Isolate by kitchen tenant via schedule (keeps unassigned deliveries in scope)
+				query = query.Joins("JOIN schedules ON schedules.id = deliveries.schedule_id").Where("schedules.dapur_id = ?", *tid)
 			}
 		}
 	}
@@ -456,6 +485,26 @@ func (h *Handler) CreateDelivery(c *gin.Context) {
 	var delivery models.Delivery
 	if err := c.ShouldBindJSON(&delivery); err != nil {
 		JSON(c, 400, "Invalid request: "+err.Error(), nil)
+		return
+	}
+	var schedule models.Schedule
+	if err := h.DB.First(&schedule, delivery.ScheduleID).Error; err != nil {
+		JSON(c, 404, "Schedule not found", nil)
+		return
+	}
+	if tid, ok := tenantDapurID(c); ok {
+		if schedule.DapurID == nil || *schedule.DapurID != *tid {
+			JSON(c, 403, "Schedule outside your kitchen tenant", nil)
+			return
+		}
+	}
+	var school models.School
+	if err := h.DB.First(&school, delivery.SchoolID).Error; err != nil {
+		JSON(c, 404, "School not found", nil)
+		return
+	}
+	if tid, ok := tenantDapurID(c); ok && school.DapurID != nil && *school.DapurID != *tid {
+		JSON(c, 403, "School outside your kitchen tenant", nil)
 		return
 	}
 	h.DB.Create(&delivery)
@@ -473,9 +522,25 @@ func (h *Handler) UpdateDeliveryStatus(c *gin.Context) {
 	}
 
 	var delivery models.Delivery
-	if err := h.DB.First(&delivery, id).Error; err != nil {
+	if err := h.DB.Preload("Schedule").First(&delivery, id).Error; err != nil {
 		JSON(c, 404, "Delivery not found", nil)
 		return
+	}
+
+	role, _ := c.Get("role")
+	userID, _ := c.Get("user_id")
+	if role == "kurir" {
+		if delivery.CourierID == nil || *delivery.CourierID != userID.(uint) {
+			JSON(c, 403, "Cannot update another courier's delivery", nil)
+			return
+		}
+	} else if role == "admin" || role == "dapur" {
+		if tid, ok := tenantDapurID(c); ok && delivery.Schedule != nil && delivery.Schedule.DapurID != nil {
+			if *delivery.Schedule.DapurID != *tid {
+				JSON(c, 403, "Delivery outside your kitchen tenant", nil)
+				return
+			}
+		}
 	}
 
 	updates := map[string]interface{}{"status": req.Status}
@@ -517,15 +582,26 @@ func (h *Handler) AssignCourier(c *gin.Context) {
 	}
 
 	var delivery models.Delivery
-	if err := h.DB.First(&delivery, id).Error; err != nil {
+	if err := h.DB.Preload("Schedule").First(&delivery, id).Error; err != nil {
 		JSON(c, 404, "Delivery not found", nil)
 		return
+	}
+
+	if tid, ok := tenantDapurID(c); ok {
+		if delivery.Schedule == nil || delivery.Schedule.DapurID == nil || *delivery.Schedule.DapurID != *tid {
+			JSON(c, 403, "Delivery outside your kitchen tenant", nil)
+			return
+		}
 	}
 
 	// Verify courier exists and is a courier
 	var courier models.User
 	if err := h.DB.First(&courier, req.CourierID).Error; err != nil || courier.Role != "kurir" {
 		JSON(c, 400, "Invalid courier ID", nil)
+		return
+	}
+	if tid, ok := tenantDapurID(c); ok && courier.DapurID != nil && *courier.DapurID != *tid {
+		JSON(c, 403, "Courier outside your kitchen tenant", nil)
 		return
 	}
 
@@ -539,9 +615,8 @@ func (h *Handler) GetCouriers(c *gin.Context) {
 	var couriers []models.User
 	query := h.DB.Where("role = ?", "kurir").Order("name ASC")
 
-	// Scope to admin's dapur if they have one
-	if dapurID, ok := c.Get("dapur_id"); ok && dapurID != nil {
-		query = query.Where("dapur_id = ?", dapurID)
+	if tid, ok := tenantDapurID(c); ok {
+		query = query.Where("dapur_id = ?", *tid)
 	}
 
 	query.Find(&couriers)
@@ -610,6 +685,41 @@ func (h *Handler) BatchTracking(c *gin.Context) {
 func (h *Handler) GetTrackingHistory(c *gin.Context) {
 	courierID := c.Param("courier_id")
 	limit := 200
+
+	role, _ := c.Get("role")
+	userID, _ := c.Get("user_id")
+
+	if role == "kurir" {
+		cid, err := strconv.ParseUint(courierID, 10, 64)
+		if err != nil || cid != uint64(userID.(uint)) {
+			JSON(c, 403, "Cannot view another courier's tracking", nil)
+			return
+		}
+	}
+
+	if role == "guru" {
+		var guru models.User
+		if err := h.DB.First(&guru, "id = ?", userID).Error; err != nil || guru.SchoolID == nil {
+			JSON(c, 403, "Not assigned to a school", nil)
+			return
+		}
+		var count int64
+		h.DB.Model(&models.Delivery{}).
+			Where("courier_id = ? AND school_id = ? AND status = ?", courierID, *guru.SchoolID, "in_transit").
+			Count(&count)
+		if count == 0 {
+			JSON(c, 403, "No active courier delivery to your school", nil)
+			return
+		}
+	} else if role == "dapur" || role == "admin" {
+		if tid, ok := tenantDapurID(c); ok {
+			var courier models.User
+			if err := h.DB.First(&courier, courierID).Error; err != nil || courier.DapurID == nil || *courier.DapurID != *tid {
+				JSON(c, 403, "Courier outside your kitchen tenant", nil)
+				return
+			}
+		}
+	}
 
 	var tracks []models.TrackingHistory
 	h.DB.Where("courier_id = ?", courierID).
@@ -850,38 +960,26 @@ func (h *Handler) HealthCheck(c *gin.Context) {
 		geminiStatus = "not configured (using fallback)"
 	}
 
+	aiStatus := "unreachable"
+	if h.AI != nil {
+		resp, err := h.AI.HTTPClient.Get(h.AI.BaseURL + "/health")
+		if err == nil {
+			resp.Body.Close()
+			if resp.StatusCode == http.StatusOK {
+				aiStatus = "healthy"
+			}
+		}
+	}
+
 	JSON(c, 200, "MBG Smart Logistics API is running", gin.H{
 		"version":  "3.0.0-monorepo",
 		"database": dbStatus,
 		"osrm":     osrmStatus,
+		"ai":       aiStatus,
 		"gemini":   geminiStatus,
 		"time":     time.Now().Format("2006-01-02 15:04:05 MST"),
 		"timezone": "Asia/Jakarta (WIB)",
 	})
-}
-
-// ============================================================================
-// JWT helper (uses middleware package)
-// ============================================================================
-
-func generateJWT(userID uint, role string, dapurID *uint, cfg *config.Config) (string, error) {
-	claims := struct {
-		UserID  uint   `json:"user_id"`
-		Role    string `json:"role"`
-		DapurID *uint  `json:"dapur_id"`
-		jwt.RegisteredClaims
-	}{
-		UserID:  userID,
-		Role:    role,
-		DapurID: dapurID,
-		RegisteredClaims: jwt.RegisteredClaims{
-			ExpiresAt: jwt.NewNumericDate(time.Now().Add(24 * time.Hour)),
-			IssuedAt:  jwt.NewNumericDate(time.Now()),
-			Issuer:    "mbg-smart-logistics",
-		},
-	}
-	token := jwt.NewWithClaims(jwt.SigningMethodHS256, claims)
-	return token.SignedString([]byte(cfg.JWTSecret))
 }
 
 // ============================================================================
@@ -931,11 +1029,77 @@ func (h *Handler) GetFeedbacks(c *gin.Context) {
 		userID, _ := c.Get("user_id")
 		query = query.Where("guru_id = ?", userID.(uint))
 	} else if role == "dapur" || role == "admin" {
-		if dapurID, exists := c.Get("dapur_id"); exists && dapurID != nil {
-			query = query.Where("dapur_id = ?", dapurID)
+		if tid, ok := tenantDapurID(c); ok {
+			query = query.Where("dapur_id = ?", *tid)
 		}
 	}
 
 	query.Find(&feedbacks)
 	JSON(c, 200, "Feedbacks retrieved", feedbacks)
+}
+
+// ============================================================================
+// AI Microservice Proxy — NVIDIA NIM & Nemotron
+// ============================================================================
+
+func (h *Handler) AIAnalyzeVision(c *gin.Context) {
+	file, header, err := c.Request.FormFile("file")
+	if err != nil {
+		JSON(c, 400, "File is required", nil)
+		return
+	}
+	defer file.Close()
+
+	companyID := h.resolveCompanyID(c)
+
+	result, err := h.AI.AnalyzeReceipt(file, header.Header.Get("Content-Type"), companyID)
+	if err != nil {
+		JSON(c, 502, "AI Service Error: "+err.Error(), nil)
+		return
+	}
+
+	JSON(c, 200, "Vision analysis successful", result)
+}
+
+func (h *Handler) AISuggestMenu(c *gin.Context) {
+	var req struct {
+		Ingredients []map[string]interface{} `json:"ingredients"`
+	}
+	if err := c.ShouldBindJSON(&req); err != nil {
+		JSON(c, 400, "Invalid request", nil)
+		return
+	}
+
+	companyID := h.resolveCompanyID(c)
+
+	result, err := h.AI.SuggestMenu(req.Ingredients, companyID)
+	if err != nil {
+		JSON(c, 502, "AI Service Error: "+err.Error(), nil)
+		return
+	}
+
+	JSON(c, 200, "Menu suggested via Nemotron", result)
+}
+
+func tenantDapurID(c *gin.Context) (*uint, bool) {
+	raw, exists := c.Get("dapur_id")
+	if !exists || raw == nil {
+		return nil, false
+	}
+	id, ok := raw.(*uint)
+	if !ok || id == nil {
+		return nil, false
+	}
+	return id, true
+}
+
+// resolveCompanyID prefers X-Company-ID header, falls back to JWT dapur_id.
+func (h *Handler) resolveCompanyID(c *gin.Context) string {
+	if hdr := c.GetHeader("X-Company-ID"); hdr != "" && hdr != "<nil>" {
+		return hdr
+	}
+	if dapurID, ok := c.Get("dapur_id"); ok && dapurID != nil {
+		return fmt.Sprintf("%v", dapurID)
+	}
+	return "0"
 }

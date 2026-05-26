@@ -1,0 +1,802 @@
+[
+  {
+    "trial": 1,
+    "kitchen": "SPPG Blimbing",
+    "algorithm": "Greedy",
+    "latency_ms": 0.060999998822808266,
+    "route_hash": "9466e6aeaee1",
+    "schools": 10
+  },
+  {
+    "trial": 1,
+    "kitchen": "SPPG Blimbing",
+    "algorithm": "A2C",
+    "latency_ms": 29.83410000160802,
+    "route_hash": "6b1e6d656408",
+    "schools": 10
+  },
+  {
+    "trial": 1,
+    "kitchen": "SPPG Klojen",
+    "algorithm": "Greedy",
+    "latency_ms": 0.07520000508520752,
+    "route_hash": "8dc57de4c4e6",
+    "schools": 10
+  },
+  {
+    "trial": 1,
+    "kitchen": "SPPG Klojen",
+    "algorithm": "A2C",
+    "latency_ms": 30.876000004354864,
+    "route_hash": "1e2ab6c0a613",
+    "schools": 10
+  },
+  {
+    "trial": 1,
+    "kitchen": "SPPG Lowokwaru",
+    "algorithm": "Greedy",
+    "latency_ms": 0.08849998994264752,
+    "route_hash": "fc1fd643898e",
+    "schools": 10
+  },
+  {
+    "trial": 1,
+    "kitchen": "SPPG Lowokwaru",
+    "algorithm": "A2C",
+    "latency_ms": 4.431299996213056,
+    "route_hash": "48ea0c36fded",
+    "schools": 10
+  },
+  {
+    "trial": 1,
+    "kitchen": "SPPG Sukun",
+    "algorithm": "Greedy",
+    "latency_ms": 0.04949999856762588,
+    "route_hash": "20f28aa815ba",
+    "schools": 10
+  },
+  {
+    "trial": 1,
+    "kitchen": "SPPG Sukun",
+    "algorithm": "A2C",
+    "latency_ms": 24.097299989080057,
+    "route_hash": "8876e51e8e6b",
+    "schools": 10
+  },
+  {
+    "trial": 1,
+    "kitchen": "SPPG Kedungkandang",
+    "algorithm": "Greedy",
+    "latency_ms": 0.11419999646022916,
+    "route_hash": "8a2a75541141",
+    "schools": 10
+  },
+  {
+    "trial": 1,
+    "kitchen": "SPPG Kedungkandang",
+    "algorithm": "A2C",
+    "latency_ms": 3.8281999877654016,
+    "route_hash": "f3e7987db718",
+    "schools": 10
+  },
+  {
+    "trial": 2,
+    "kitchen": "SPPG Blimbing",
+    "algorithm": "Greedy",
+    "latency_ms": 0.04339999577496201,
+    "route_hash": "9466e6aeaee1",
+    "schools": 10
+  },
+  {
+    "trial": 2,
+    "kitchen": "SPPG Blimbing",
+    "algorithm": "A2C",
+    "latency_ms": 25.654100012616254,
+    "route_hash": "6b1e6d656408",
+    "schools": 10
+  },
+  {
+    "trial": 2,
+    "kitchen": "SPPG Klojen",
+    "algorithm": "Greedy",
+    "latency_ms": 0.08380001236218959,
+    "route_hash": "8dc57de4c4e6",
+    "schools": 10
+  },
+  {
+    "trial": 2,
+    "kitchen": "SPPG Klojen",
+    "algorithm": "A2C",
+    "latency_ms": 13.344600010896102,
+    "route_hash": "1e2ab6c0a613",
+    "schools": 10
+  },
+  {
+    "trial": 2,
+    "kitchen": "SPPG Lowokwaru",
+    "algorithm": "Greedy",
+    "latency_ms": 0.07300000288523734,
+    "route_hash": "fc1fd643898e",
+    "schools": 10
+  },
+  {
+    "trial": 2,
+    "kitchen": "SPPG Lowokwaru",
+    "algorithm": "A2C",
+    "latency_ms": 3.5853000008501112,
+    "route_hash": "48ea0c36fded",
+    "schools": 10
+  },
+  {
+    "trial": 2,
+    "kitchen": "SPPG Sukun",
+    "algorithm": "Greedy",
+    "latency_ms": 0.04329999501351267,
+    "route_hash": "20f28aa815ba",
+    "schools": 10
+  },
+  {
+    "trial": 2,
+    "kitchen": "SPPG Sukun",
+    "algorithm": "A2C",
+    "latency_ms": 2.949300003820099,
+    "route_hash": "8876e51e8e6b",
+    "schools": 10
+  },
+  {
+    "trial": 2,
+    "kitchen": "SPPG Kedungkandang",
+    "algorithm": "Greedy",
+    "latency_ms": 0.04600000102072954,
+    "route_hash": "8a2a75541141",
+    "schools": 10
+  },
+  {
+    "trial": 2,
+    "kitchen": "SPPG Kedungkandang",
+    "algorithm": "A2C",
+    "latency_ms": 2.7221000054851174,
+    "route_hash": "f3e7987db718",
+    "schools": 10
+  },
+  {
+    "trial": 3,
+    "kitchen": "SPPG Blimbing",
+    "algorithm": "Greedy",
+    "latency_ms": 0.047599998652003706,
+    "route_hash": "9466e6aeaee1",
+    "schools": 10
+  },
+  {
+    "trial": 3,
+    "kitchen": "SPPG Blimbing",
+    "algorithm": "A2C",
+    "latency_ms": 19.470200000796467,
+    "route_hash": "6b1e6d656408",
+    "schools": 10
+  },
+  {
+    "trial": 3,
+    "kitchen": "SPPG Klojen",
+    "algorithm": "Greedy",
+    "latency_ms": 0.04949999856762588,
+    "route_hash": "8dc57de4c4e6",
+    "schools": 10
+  },
+  {
+    "trial": 3,
+    "kitchen": "SPPG Klojen",
+    "algorithm": "A2C",
+    "latency_ms": 3.2987000013235956,
+    "route_hash": "1e2ab6c0a613",
+    "schools": 10
+  },
+  {
+    "trial": 3,
+    "kitchen": "SPPG Lowokwaru",
+    "algorithm": "Greedy",
+    "latency_ms": 0.04410000110510737,
+    "route_hash": "fc1fd643898e",
+    "schools": 10
+  },
+  {
+    "trial": 3,
+    "kitchen": "SPPG Lowokwaru",
+    "algorithm": "A2C",
+    "latency_ms": 2.8009999950882047,
+    "route_hash": "48ea0c36fded",
+    "schools": 10
+  },
+  {
+    "trial": 3,
+    "kitchen": "SPPG Sukun",
+    "algorithm": "Greedy",
+    "latency_ms": 0.043100008042529225,
+    "route_hash": "20f28aa815ba",
+    "schools": 10
+  },
+  {
+    "trial": 3,
+    "kitchen": "SPPG Sukun",
+    "algorithm": "A2C",
+    "latency_ms": 24.113399995258078,
+    "route_hash": "8876e51e8e6b",
+    "schools": 10
+  },
+  {
+    "trial": 3,
+    "kitchen": "SPPG Kedungkandang",
+    "algorithm": "Greedy",
+    "latency_ms": 0.17669999215286225,
+    "route_hash": "8a2a75541141",
+    "schools": 10
+  },
+  {
+    "trial": 3,
+    "kitchen": "SPPG Kedungkandang",
+    "algorithm": "A2C",
+    "latency_ms": 4.19520000286866,
+    "route_hash": "f3e7987db718",
+    "schools": 10
+  },
+  {
+    "trial": 4,
+    "kitchen": "SPPG Blimbing",
+    "algorithm": "Greedy",
+    "latency_ms": 0.05299999611452222,
+    "route_hash": "9466e6aeaee1",
+    "schools": 10
+  },
+  {
+    "trial": 4,
+    "kitchen": "SPPG Blimbing",
+    "algorithm": "A2C",
+    "latency_ms": 4.099800004041754,
+    "route_hash": "6b1e6d656408",
+    "schools": 10
+  },
+  {
+    "trial": 4,
+    "kitchen": "SPPG Klojen",
+    "algorithm": "Greedy",
+    "latency_ms": 0.08969999908003956,
+    "route_hash": "8dc57de4c4e6",
+    "schools": 10
+  },
+  {
+    "trial": 4,
+    "kitchen": "SPPG Klojen",
+    "algorithm": "A2C",
+    "latency_ms": 4.051299998536706,
+    "route_hash": "1e2ab6c0a613",
+    "schools": 10
+  },
+  {
+    "trial": 4,
+    "kitchen": "SPPG Lowokwaru",
+    "algorithm": "Greedy",
+    "latency_ms": 0.04850000550504774,
+    "route_hash": "fc1fd643898e",
+    "schools": 10
+  },
+  {
+    "trial": 4,
+    "kitchen": "SPPG Lowokwaru",
+    "algorithm": "A2C",
+    "latency_ms": 4.143300000578165,
+    "route_hash": "48ea0c36fded",
+    "schools": 10
+  },
+  {
+    "trial": 4,
+    "kitchen": "SPPG Sukun",
+    "algorithm": "Greedy",
+    "latency_ms": 0.04410000110510737,
+    "route_hash": "20f28aa815ba",
+    "schools": 10
+  },
+  {
+    "trial": 4,
+    "kitchen": "SPPG Sukun",
+    "algorithm": "A2C",
+    "latency_ms": 3.139499996905215,
+    "route_hash": "8876e51e8e6b",
+    "schools": 10
+  },
+  {
+    "trial": 4,
+    "kitchen": "SPPG Kedungkandang",
+    "algorithm": "Greedy",
+    "latency_ms": 0.06320000102277845,
+    "route_hash": "8a2a75541141",
+    "schools": 10
+  },
+  {
+    "trial": 4,
+    "kitchen": "SPPG Kedungkandang",
+    "algorithm": "A2C",
+    "latency_ms": 22.105399999418296,
+    "route_hash": "f3e7987db718",
+    "schools": 10
+  },
+  {
+    "trial": 5,
+    "kitchen": "SPPG Blimbing",
+    "algorithm": "Greedy",
+    "latency_ms": 0.057900004321709275,
+    "route_hash": "9466e6aeaee1",
+    "schools": 10
+  },
+  {
+    "trial": 5,
+    "kitchen": "SPPG Blimbing",
+    "algorithm": "A2C",
+    "latency_ms": 3.0486000032396987,
+    "route_hash": "6b1e6d656408",
+    "schools": 10
+  },
+  {
+    "trial": 5,
+    "kitchen": "SPPG Klojen",
+    "algorithm": "Greedy",
+    "latency_ms": 0.048699992476031184,
+    "route_hash": "8dc57de4c4e6",
+    "schools": 10
+  },
+  {
+    "trial": 5,
+    "kitchen": "SPPG Klojen",
+    "algorithm": "A2C",
+    "latency_ms": 2.823599992552772,
+    "route_hash": "1e2ab6c0a613",
+    "schools": 10
+  },
+  {
+    "trial": 5,
+    "kitchen": "SPPG Lowokwaru",
+    "algorithm": "Greedy",
+    "latency_ms": 0.04430000262800604,
+    "route_hash": "fc1fd643898e",
+    "schools": 10
+  },
+  {
+    "trial": 5,
+    "kitchen": "SPPG Lowokwaru",
+    "algorithm": "A2C",
+    "latency_ms": 2.46470001002308,
+    "route_hash": "48ea0c36fded",
+    "schools": 10
+  },
+  {
+    "trial": 5,
+    "kitchen": "SPPG Sukun",
+    "algorithm": "Greedy",
+    "latency_ms": 0.04680000711232424,
+    "route_hash": "20f28aa815ba",
+    "schools": 10
+  },
+  {
+    "trial": 5,
+    "kitchen": "SPPG Sukun",
+    "algorithm": "A2C",
+    "latency_ms": 22.819400008302182,
+    "route_hash": "8876e51e8e6b",
+    "schools": 10
+  },
+  {
+    "trial": 5,
+    "kitchen": "SPPG Kedungkandang",
+    "algorithm": "Greedy",
+    "latency_ms": 0.052100003813393414,
+    "route_hash": "8a2a75541141",
+    "schools": 10
+  },
+  {
+    "trial": 5,
+    "kitchen": "SPPG Kedungkandang",
+    "algorithm": "A2C",
+    "latency_ms": 2.9618000116897747,
+    "route_hash": "f3e7987db718",
+    "schools": 10
+  },
+  {
+    "trial": 6,
+    "kitchen": "SPPG Blimbing",
+    "algorithm": "Greedy",
+    "latency_ms": 0.05160000000614673,
+    "route_hash": "9466e6aeaee1",
+    "schools": 10
+  },
+  {
+    "trial": 6,
+    "kitchen": "SPPG Blimbing",
+    "algorithm": "A2C",
+    "latency_ms": 2.935199998319149,
+    "route_hash": "6b1e6d656408",
+    "schools": 10
+  },
+  {
+    "trial": 6,
+    "kitchen": "SPPG Klojen",
+    "algorithm": "Greedy",
+    "latency_ms": 0.05610000516753644,
+    "route_hash": "8dc57de4c4e6",
+    "schools": 10
+  },
+  {
+    "trial": 6,
+    "kitchen": "SPPG Klojen",
+    "algorithm": "A2C",
+    "latency_ms": 22.860299999592826,
+    "route_hash": "1e2ab6c0a613",
+    "schools": 10
+  },
+  {
+    "trial": 6,
+    "kitchen": "SPPG Lowokwaru",
+    "algorithm": "Greedy",
+    "latency_ms": 0.06609999400097877,
+    "route_hash": "fc1fd643898e",
+    "schools": 10
+  },
+  {
+    "trial": 6,
+    "kitchen": "SPPG Lowokwaru",
+    "algorithm": "A2C",
+    "latency_ms": 3.4183999960077927,
+    "route_hash": "48ea0c36fded",
+    "schools": 10
+  },
+  {
+    "trial": 6,
+    "kitchen": "SPPG Sukun",
+    "algorithm": "Greedy",
+    "latency_ms": 0.04549999721348286,
+    "route_hash": "20f28aa815ba",
+    "schools": 10
+  },
+  {
+    "trial": 6,
+    "kitchen": "SPPG Sukun",
+    "algorithm": "A2C",
+    "latency_ms": 2.2727000032318756,
+    "route_hash": "8876e51e8e6b",
+    "schools": 10
+  },
+  {
+    "trial": 6,
+    "kitchen": "SPPG Kedungkandang",
+    "algorithm": "Greedy",
+    "latency_ms": 0.04289999196771532,
+    "route_hash": "8a2a75541141",
+    "schools": 10
+  },
+  {
+    "trial": 6,
+    "kitchen": "SPPG Kedungkandang",
+    "algorithm": "A2C",
+    "latency_ms": 26.639000003342517,
+    "route_hash": "f3e7987db718",
+    "schools": 10
+  },
+  {
+    "trial": 7,
+    "kitchen": "SPPG Blimbing",
+    "algorithm": "Greedy",
+    "latency_ms": 0.0644999963697046,
+    "route_hash": "9466e6aeaee1",
+    "schools": 10
+  },
+  {
+    "trial": 7,
+    "kitchen": "SPPG Blimbing",
+    "algorithm": "A2C",
+    "latency_ms": 3.9366999990306795,
+    "route_hash": "6b1e6d656408",
+    "schools": 10
+  },
+  {
+    "trial": 7,
+    "kitchen": "SPPG Klojen",
+    "algorithm": "Greedy",
+    "latency_ms": 0.0484000047435984,
+    "route_hash": "8dc57de4c4e6",
+    "schools": 10
+  },
+  {
+    "trial": 7,
+    "kitchen": "SPPG Klojen",
+    "algorithm": "A2C",
+    "latency_ms": 21.752500004367903,
+    "route_hash": "1e2ab6c0a613",
+    "schools": 10
+  },
+  {
+    "trial": 7,
+    "kitchen": "SPPG Lowokwaru",
+    "algorithm": "Greedy",
+    "latency_ms": 0.1297999988310039,
+    "route_hash": "fc1fd643898e",
+    "schools": 10
+  },
+  {
+    "trial": 7,
+    "kitchen": "SPPG Lowokwaru",
+    "algorithm": "A2C",
+    "latency_ms": 14.662299989140593,
+    "route_hash": "48ea0c36fded",
+    "schools": 10
+  },
+  {
+    "trial": 7,
+    "kitchen": "SPPG Sukun",
+    "algorithm": "Greedy",
+    "latency_ms": 0.09010000212583691,
+    "route_hash": "20f28aa815ba",
+    "schools": 10
+  },
+  {
+    "trial": 7,
+    "kitchen": "SPPG Sukun",
+    "algorithm": "A2C",
+    "latency_ms": 14.703799999551848,
+    "route_hash": "8876e51e8e6b",
+    "schools": 10
+  },
+  {
+    "trial": 7,
+    "kitchen": "SPPG Kedungkandang",
+    "algorithm": "Greedy",
+    "latency_ms": 0.09509999654255807,
+    "route_hash": "8a2a75541141",
+    "schools": 10
+  },
+  {
+    "trial": 7,
+    "kitchen": "SPPG Kedungkandang",
+    "algorithm": "A2C",
+    "latency_ms": 3.0934999958844855,
+    "route_hash": "f3e7987db718",
+    "schools": 10
+  },
+  {
+    "trial": 8,
+    "kitchen": "SPPG Blimbing",
+    "algorithm": "Greedy",
+    "latency_ms": 0.05189998773857951,
+    "route_hash": "9466e6aeaee1",
+    "schools": 10
+  },
+  {
+    "trial": 8,
+    "kitchen": "SPPG Blimbing",
+    "algorithm": "A2C",
+    "latency_ms": 2.9931000026408583,
+    "route_hash": "6b1e6d656408",
+    "schools": 10
+  },
+  {
+    "trial": 8,
+    "kitchen": "SPPG Klojen",
+    "algorithm": "Greedy",
+    "latency_ms": 0.045900000259280205,
+    "route_hash": "8dc57de4c4e6",
+    "schools": 10
+  },
+  {
+    "trial": 8,
+    "kitchen": "SPPG Klojen",
+    "algorithm": "A2C",
+    "latency_ms": 22.97020000696648,
+    "route_hash": "1e2ab6c0a613",
+    "schools": 10
+  },
+  {
+    "trial": 8,
+    "kitchen": "SPPG Lowokwaru",
+    "algorithm": "Greedy",
+    "latency_ms": 0.06569999095518142,
+    "route_hash": "fc1fd643898e",
+    "schools": 10
+  },
+  {
+    "trial": 8,
+    "kitchen": "SPPG Lowokwaru",
+    "algorithm": "A2C",
+    "latency_ms": 13.878100013243966,
+    "route_hash": "48ea0c36fded",
+    "schools": 10
+  },
+  {
+    "trial": 8,
+    "kitchen": "SPPG Sukun",
+    "algorithm": "Greedy",
+    "latency_ms": 0.07300000288523734,
+    "route_hash": "20f28aa815ba",
+    "schools": 10
+  },
+  {
+    "trial": 8,
+    "kitchen": "SPPG Sukun",
+    "algorithm": "A2C",
+    "latency_ms": 15.185500000370666,
+    "route_hash": "8876e51e8e6b",
+    "schools": 10
+  },
+  {
+    "trial": 8,
+    "kitchen": "SPPG Kedungkandang",
+    "algorithm": "Greedy",
+    "latency_ms": 0.05049999163020402,
+    "route_hash": "8a2a75541141",
+    "schools": 10
+  },
+  {
+    "trial": 8,
+    "kitchen": "SPPG Kedungkandang",
+    "algorithm": "A2C",
+    "latency_ms": 2.696199997444637,
+    "route_hash": "f3e7987db718",
+    "schools": 10
+  },
+  {
+    "trial": 9,
+    "kitchen": "SPPG Blimbing",
+    "algorithm": "Greedy",
+    "latency_ms": 0.043099993490614,
+    "route_hash": "9466e6aeaee1",
+    "schools": 10
+  },
+  {
+    "trial": 9,
+    "kitchen": "SPPG Blimbing",
+    "algorithm": "A2C",
+    "latency_ms": 28.122200004872866,
+    "route_hash": "6b1e6d656408",
+    "schools": 10
+  },
+  {
+    "trial": 9,
+    "kitchen": "SPPG Klojen",
+    "algorithm": "Greedy",
+    "latency_ms": 0.06999999459367245,
+    "route_hash": "8dc57de4c4e6",
+    "schools": 10
+  },
+  {
+    "trial": 9,
+    "kitchen": "SPPG Klojen",
+    "algorithm": "A2C",
+    "latency_ms": 3.75960000383202,
+    "route_hash": "1e2ab6c0a613",
+    "schools": 10
+  },
+  {
+    "trial": 9,
+    "kitchen": "SPPG Lowokwaru",
+    "algorithm": "Greedy",
+    "latency_ms": 0.047599998652003706,
+    "route_hash": "fc1fd643898e",
+    "schools": 10
+  },
+  {
+    "trial": 9,
+    "kitchen": "SPPG Lowokwaru",
+    "algorithm": "A2C",
+    "latency_ms": 4.5126000040909275,
+    "route_hash": "48ea0c36fded",
+    "schools": 10
+  },
+  {
+    "trial": 9,
+    "kitchen": "SPPG Sukun",
+    "algorithm": "Greedy",
+    "latency_ms": 0.09600000339560211,
+    "route_hash": "20f28aa815ba",
+    "schools": 10
+  },
+  {
+    "trial": 9,
+    "kitchen": "SPPG Sukun",
+    "algorithm": "A2C",
+    "latency_ms": 3.503400002955459,
+    "route_hash": "8876e51e8e6b",
+    "schools": 10
+  },
+  {
+    "trial": 9,
+    "kitchen": "SPPG Kedungkandang",
+    "algorithm": "Greedy",
+    "latency_ms": 0.04579999949783087,
+    "route_hash": "8a2a75541141",
+    "schools": 10
+  },
+  {
+    "trial": 9,
+    "kitchen": "SPPG Kedungkandang",
+    "algorithm": "A2C",
+    "latency_ms": 2.938899997388944,
+    "route_hash": "f3e7987db718",
+    "schools": 10
+  },
+  {
+    "trial": 10,
+    "kitchen": "SPPG Blimbing",
+    "algorithm": "Greedy",
+    "latency_ms": 0.06260001100599766,
+    "route_hash": "9466e6aeaee1",
+    "schools": 10
+  },
+  {
+    "trial": 10,
+    "kitchen": "SPPG Blimbing",
+    "algorithm": "A2C",
+    "latency_ms": 27.09119999781251,
+    "route_hash": "6b1e6d656408",
+    "schools": 10
+  },
+  {
+    "trial": 10,
+    "kitchen": "SPPG Klojen",
+    "algorithm": "Greedy",
+    "latency_ms": 0.08149999484885484,
+    "route_hash": "8dc57de4c4e6",
+    "schools": 10
+  },
+  {
+    "trial": 10,
+    "kitchen": "SPPG Klojen",
+    "algorithm": "A2C",
+    "latency_ms": 4.278399996110238,
+    "route_hash": "1e2ab6c0a613",
+    "schools": 10
+  },
+  {
+    "trial": 10,
+    "kitchen": "SPPG Lowokwaru",
+    "algorithm": "Greedy",
+    "latency_ms": 0.044899992644786835,
+    "route_hash": "fc1fd643898e",
+    "schools": 10
+  },
+  {
+    "trial": 10,
+    "kitchen": "SPPG Lowokwaru",
+    "algorithm": "A2C",
+    "latency_ms": 3.6537000123644248,
+    "route_hash": "48ea0c36fded",
+    "schools": 10
+  },
+  {
+    "trial": 10,
+    "kitchen": "SPPG Sukun",
+    "algorithm": "Greedy",
+    "latency_ms": 0.04400000034365803,
+    "route_hash": "20f28aa815ba",
+    "schools": 10
+  },
+  {
+    "trial": 10,
+    "kitchen": "SPPG Sukun",
+    "algorithm": "A2C",
+    "latency_ms": 3.0990000086603686,
+    "route_hash": "8876e51e8e6b",
+    "schools": 10
+  },
+  {
+    "trial": 10,
+    "kitchen": "SPPG Kedungkandang",
+    "algorithm": "Greedy",
+    "latency_ms": 0.12340000830590725,
+    "route_hash": "8a2a75541141",
+    "schools": 10
+  },
+  {
+    "trial": 10,
+    "kitchen": "SPPG Kedungkandang",
+    "algorithm": "A2C",
+    "latency_ms": 15.917800003080629,
+    "route_hash": "f3e7987db718",
+    "schools": 10
+  }
+]

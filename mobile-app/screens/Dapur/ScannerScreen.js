@@ -66,13 +66,22 @@ export default function ScannerScreen() {
     } catch (e) { console.log(e) }
   }
 
+  async function getCompanyHeaders() {
+    const token = await getToken()
+    const userRaw = await AsyncStorage.getItem(STORAGE_KEYS.USER_DATA)
+    const user = userRaw ? JSON.parse(userRaw) : null
+    const headers = { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }
+    if (user?.dapur_id) headers['X-Company-ID'] = String(user.dapur_id)
+    return headers
+  }
+
   async function calculateEpsilonScore() {
     if (!manualMenu) return Alert.alert('Info', 'Masukkan nama menu dulu')
     setEpsLoading(true)
     try {
       const res = await fetch(`${API_CONFIG.AI_SERVICE_URL}/decision/calculate-epsilon`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: await getCompanyHeaders(),
         body: JSON.stringify({ menu_name: manualMenu })
       })
       if (!res.ok) throw new Error('AI Server Error')
@@ -130,7 +139,7 @@ export default function ScannerScreen() {
       const tid = setTimeout(() => ctrl.abort(), API_CONFIG.DEFAULT_TIMEOUT_MS)
       const res = await fetch(`${API_CONFIG.AI_SERVICE_URL}/decision/suggest-menu`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: await getCompanyHeaders(),
         body: JSON.stringify({
           ingredients: ingredients,
         }),
@@ -190,10 +199,11 @@ export default function ScannerScreen() {
 
       const ctrl = new AbortController()
       const tid = setTimeout(() => ctrl.abort(), API_CONFIG.OCR_TIMEOUT_MS)
+      const companyHeaders = await getCompanyHeaders()
       const res = await fetch(`${API_CONFIG.AI_SERVICE_URL}/vision/analyze/`, {
         method: 'POST',
         body: formData,
-        headers: { Accept: 'application/json' },
+        headers: { Accept: 'application/json', 'X-Company-ID': companyHeaders['X-Company-ID'] || '0' },
         signal: ctrl.signal,
       })
       clearTimeout(tid)
@@ -463,7 +473,63 @@ export default function ScannerScreen() {
     )
   }
 
-  // ── Selesai Masak ──────────────────────────────────────────
+  // ── Selesai Masak — Confirm cooking done, create schedule + deliveries ──
+  async function confirmCookingDone(menuName) {
+    if (!menuName) return Alert.alert('Info', 'Nama menu tidak tersedia.')
+    Alert.alert(
+      'Konfirmasi Masakan Matang',
+      `Apakah "${menuName}" sudah selesai dimasak? AI Routing akan segera dijalankan.`,
+      [
+        { text: 'Batal', style: 'cancel' },
+        {
+          text: 'Ya, Sudah Matang',
+          onPress: async () => {
+            try {
+              const token = await getToken()
+              // 1. Create menu
+              const menuRes = await fetch(`${API_CONFIG.BACKEND_URL}/api/menus/`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                body: JSON.stringify({ name: menuName, category: 'Basah', ingredients_required: 'AI Recommended' }),
+              })
+              const menuData = await menuRes.json()
+              if (!menuRes.ok) throw new Error(menuData.message || 'Gagal membuat menu')
+
+              // 2. Create schedule (is_cooked = true triggers expiration + epsilon calc)
+              const schedRes = await fetch(`${API_CONFIG.BACKEND_URL}/api/schedules/`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                body: JSON.stringify({
+                  menu_id: menuData.data.id,
+                  is_cooked: true,
+                  cooking_completion_time: new Date().toISOString(),
+                }),
+              })
+              const schedData = await schedRes.json()
+              if (!schedRes.ok) throw new Error(schedData.message || 'Gagal membuat jadwal')
+
+              // 3. Create deliveries for all schools in this dapur
+              if (schools.length > 0) {
+                await Promise.all(
+                  schools.map(s =>
+                    fetch(`${API_CONFIG.BACKEND_URL}/api/deliveries/`, {
+                      method: 'POST',
+                      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+                      body: JSON.stringify({ schedule_id: schedData.data.schedule.id, school_id: s.id }),
+                    })
+                  )
+                )
+              }
+
+              Alert.alert('Sukses', `Jadwal "${menuName}" dibuat. Kurir akan di-routing oleh AI.`)
+              setMenuRecs(null)
+            } catch (e) {
+              Alert.alert('Gagal', e.message)
+            }
+          },
+        },
+      ]
+    )
   }
 
   // ── TAB 2: Buat Jadwal (Web Sync) ──────────────────────────

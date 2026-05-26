@@ -3,7 +3,7 @@
     <div class="max-w-md w-full p-10 bg-white rounded-[40px] shadow-2xl shadow-blue-500/10 border border-slate-200">
       <div class="text-center mb-10">
         <h1 class="text-3xl font-black text-slate-900 mb-2 tracking-tight">MBG <span class="text-blue-600">Smart Logistics</span></h1>
-        <p class="text-slate-500 text-sm font-medium">Sparkling Cleaners Distribution Portal</p>
+        <p class="text-slate-500 text-sm font-medium">Malang Distribution & Logistics Hub</p>
       </div>
 
       <form @submit.prevent="handleLogin" class="space-y-6">
@@ -67,7 +67,7 @@ const handleLogin = async () => {
   errorMsg.value = ''
 
   try {
-    const res = await fetch('http://localhost:8080/api/auth/login', {
+    const res = await fetch('http://127.0.0.1:8080/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(form.value)

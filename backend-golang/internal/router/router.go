@@ -6,6 +6,7 @@ import (
 	"backend-golang/internal/config"
 	"backend-golang/internal/handlers"
 	"backend-golang/internal/middleware"
+	"backend-golang/internal/services/ai"
 	"backend-golang/internal/services/osrm"
 	ws "backend-golang/internal/websocket"
 
@@ -24,14 +25,14 @@ import (
 // ============================================================================
 
 // Setup creates and configures the Gin router with all routes.
-func Setup(dbCore *gorm.DB, dbCustom *gorm.DB, cfg *config.Config, osrmClient *osrm.Client, hub *ws.Hub) *gin.Engine {
+func Setup(dbCore *gorm.DB, dbCustom *gorm.DB, cfg *config.Config, osrmClient *osrm.Client, aiClient *ai.Client, hub *ws.Hub) *gin.Engine {
 	r := gin.Default()
 
 	// Global middleware
 	r.Use(middleware.CORS())
 
 	// Initialize handler with all dependencies
-	h := handlers.NewHandler(dbCore, dbCustom, cfg, osrmClient, hub)
+	h := handlers.NewHandler(dbCore, dbCustom, cfg, osrmClient, aiClient, hub)
 
 	// ── WebSocket — Lightweight dashboard refresh ────────────────
 	r.GET("/ws/tracking", func(c *gin.Context) {
@@ -82,6 +83,14 @@ func Setup(dbCore *gorm.DB, dbCustom *gorm.DB, cfg *config.Config, osrmClient *o
 	// ── Menu Recommender — Dapur only (Gemini AI) ────────────────
 	protected.POST("/menu/recommend",
 		middleware.RoleRequired("admin", "dapur"), h.RecommendMenu)
+
+	// ── AI Microservice Proxy (NVIDIA NIM / Nemotron) ────────────
+	aiGroup := protected.Group("/ai")
+	aiGroup.Use(middleware.RoleRequired("admin", "dapur"))
+	{
+		aiGroup.POST("/vision/analyze", h.AIAnalyzeVision)
+		aiGroup.POST("/decision/suggest-menu", h.AISuggestMenu)
+	}
 
 	// ── Schedules (admin + dapur) ────────────────────────────────
 	schedules := protected.Group("/schedules")
@@ -137,7 +146,7 @@ func Setup(dbCore *gorm.DB, dbCustom *gorm.DB, cfg *config.Config, osrmClient *o
 	tracking := protected.Group("/tracking")
 	{
 		tracking.POST("/batch", middleware.RoleRequired("kurir"), h.BatchTracking)
-		tracking.GET("/history/:courier_id", h.GetTrackingHistory) // admin + guru can view
+		tracking.GET("/history/:courier_id", middleware.RoleRequired("admin", "dapur", "guru", "kurir"), h.GetTrackingHistory)
 	}
 
 	// ── Routing Geometry — Kurir only ────────────────────────────

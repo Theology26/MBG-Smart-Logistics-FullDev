@@ -16,14 +16,10 @@ python-multipart==0.0.20
 paddlepaddle-gpu==3.1.0
 paddleocr==2.10.0
 
-# --- PyTorch (CUDA) ---
-# For CUDA 12.x:
-#   pip install torch --index-url https://download.pytorch.org/whl/cu126
-torch>=2.6.0
-
 # --- Utilities ---
 numpy>=1.26.0
 Pillow>=10.4.0
 httpx>=0.28.0
 requests>=2.32.0
 pydantic>=2.11.0
+python-dotenv>=1.0.1

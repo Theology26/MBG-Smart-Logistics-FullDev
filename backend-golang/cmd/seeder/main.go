@@ -215,7 +215,7 @@ func main() {
 		deliveries = append(deliveries, models.Delivery{
 			ScheduleID: schedules[scheduleIndex].ID, 
 			SchoolID: school.ID, 
-			CourierID: kurirs[courierIndex], 
+			CourierID: ptr(kurirs[courierIndex]), 
 			Status: "pending",
 		})
 	}

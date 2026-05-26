@@ -85,6 +85,8 @@ services:
     environment:
       NVIDIA_VISIBLE_DEVICES: all
       CUDA_VISIBLE_DEVICES: "0"
+    env_file:
+      - ./backend-golang/.env
     # ── CRITICAL: NVIDIA GPU Passthrough ──
     deploy:
       resources:
@@ -99,5 +101,7 @@ services:
       timeout: 10s
       start_period: 120s
       retries: 3
+    volumes:
+      - ./ai-services/app.py:/app/app.py
     restart: unless-stopped
 

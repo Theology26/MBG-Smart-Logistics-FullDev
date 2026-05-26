@@ -8,6 +8,8 @@ Thumbs.db
 *.log
 *.tmp
 *.swp
+__pycache__/
+scratch/
 
 # --- IDEs ---
 .vscode/
@@ -60,3 +62,9 @@ ai-services/testnota/
 dist/
 build/
 out/
+.aider*
+
+# --- Benchmark artifacts (canonical: documentation/benchmark_results/) ---
+# Override with BENCHMARK_OUTPUT_DIR when running benchmark_suite.py
+
+documentation/benchmark_results/*.png

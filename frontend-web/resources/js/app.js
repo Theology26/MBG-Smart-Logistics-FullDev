@@ -5,7 +5,7 @@ import axios from 'axios'
 import './bootstrap.js'
 
 // Set up Axios defaults
-axios.defaults.baseURL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080'
+axios.defaults.baseURL = import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8080'
 axios.defaults.headers.common['Content-Type'] = 'application/json'
 
 // Attach JWT token to every request if available

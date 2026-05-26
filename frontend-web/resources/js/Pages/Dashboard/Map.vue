@@ -60,19 +60,47 @@ async function fetchData() {
   loading.value = true
   const headers = { Authorization: `Bearer ${localStorage.getItem('mbg_token')}` }
   try {
+    const user = JSON.parse(localStorage.getItem('mbg_user') || '{}')
     const [sRes, dRes] = await Promise.all([
       axios.get(`${API_BASE_URL}/schools/`, { headers }),
       axios.get(`${API_BASE_URL}/deliveries/`, { headers })
     ])
     schools.value = sRes.data.data || []
-    
-    // Process map markers
+    const deliveries = dRes.data.data || []
+    const active = deliveries.filter(d => d.status === 'in_transit')
+
     const L = await import('leaflet')
+    if (map) {
+      map.eachLayer(layer => {
+        if (layer instanceof L.CircleMarker || layer instanceof L.Marker) map.removeLayer(layer)
+      })
+      L.marker(DEPOT).addTo(map).bindPopup('🏭 Dapur MBG')
+    }
+
     schools.value.forEach(s => {
-       if (s.latitude && s.longitude) {
-         L.circleMarker([s.latitude, s.longitude], { color: '#3b82f6', radius: 6 }).addTo(map).bindPopup(`🏫 ${s.name}`)
-       }
+      if (s.latitude && s.longitude) {
+        L.circleMarker([s.latitude, s.longitude], { color: '#3b82f6', radius: 6 })
+          .addTo(map).bindPopup(`🏫 ${s.name}`)
+      }
     })
+
+    for (const d of active) {
+      if (!d.courier_id) continue
+      try {
+        const tRes = await axios.get(`${API_BASE_URL}/tracking/history/${d.courier_id}`, { headers })
+        const tracks = tRes.data.data || []
+        if (tracks[0] && d.school) {
+          const lat = tracks[0].latitude
+          const lng = tracks[0].longitude
+          L.marker([lat, lng], { title: 'Kurir' }).addTo(map)
+            .bindPopup(`🚚 ${d.courier?.name || 'Kurir'} → ${d.school.name}`)
+          L.polyline(
+            [[lat, lng], [d.school.latitude, d.school.longitude]],
+            { color: (d.schedule?.epsilon_score || 0) >= 0.7 ? '#ef4444' : '#3b82f6', weight: 4 }
+          ).addTo(map)
+        }
+      } catch { /* guru may lack permission for unrelated couriers */ }
+    }
   } catch (e) { console.error(e) }
   finally { loading.value = false }
 }
