@@ -38,7 +38,7 @@ LLAMA_VISION_MODEL = "meta/llama-3.2-90b-vision-instruct"
 NVIDIA_API_URL = "https://integrate.api.nvidia.com/v1/chat/completions"
 
 GROUND_TRUTH = {
-    "nota2.jpeg": {
+    "nota2.png": {
         "type": "Handwritten (Pasar 1)",
         "items": [
             {"name": "Beras Danau", "qty": 1.0, "unit": "sak", "requires_norm": False},
@@ -48,7 +48,7 @@ GROUND_TRUTH = {
             {"name": "Bawang Putih", "qty": 1.0, "unit": "kg", "requires_norm": True},
         ],
     },
-    "nota.jpg": {
+    "nota.jpeg": {
         "type": "Printed (Grosir)",
         "items": [
             {"name": "Beras", "qty": 4000.0, "unit": "kg", "requires_norm": False},

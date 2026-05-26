@@ -53,6 +53,7 @@
 <script setup>
 import { ref } from 'vue'
 import { router } from '@inertiajs/vue3'
+import axios from 'axios'
 
 const form = ref({
   email: '',
@@ -67,27 +68,25 @@ const handleLogin = async () => {
   errorMsg.value = ''
 
   try {
-    const res = await fetch('http://127.0.0.1:8080/api/auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(form.value)
-    })
+    const res = await axios.post('/api/auth/login', form.value)
+    const data = res.data
     
-    const data = await res.json()
+    // Store JWT token and user info
+    localStorage.setItem('mbg_token', data.data.token)
+    localStorage.setItem('mbg_user', JSON.stringify(data.data.user))
+    localStorage.setItem('mbg_role', data.data.user.role)
     
-    if (res.ok) {
-      // Store JWT token and user info
-      localStorage.setItem('mbg_token', data.data.token)
-      localStorage.setItem('mbg_user', JSON.stringify(data.data.user))
-      localStorage.setItem('mbg_role', data.data.user.role)
-      
-      // Use Inertia to navigate to dashboard
-      router.visit('/dashboard')
-    } else {
-      errorMsg.value = data.message || 'Login gagal. Periksa kembali email dan password Anda.'
-    }
+    // Set axios Authorization header for subsequent requests
+    axios.defaults.headers.common['Authorization'] = `Bearer ${data.data.token}`
+    
+    // Use Inertia to navigate to dashboard
+    router.visit('/dashboard')
   } catch (err) {
-    errorMsg.value = 'Tidak dapat terhubung ke server backend API.'
+    if (err.response && err.response.data) {
+      errorMsg.value = err.response.data.message || 'Login gagal. Periksa kembali email dan password Anda.'
+    } else {
+      errorMsg.value = 'Tidak dapat terhubung ke server backend API.'
+    }
   } finally {
     isLoading.value = false
   }
