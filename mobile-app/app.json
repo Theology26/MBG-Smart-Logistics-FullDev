@@ -21,6 +21,7 @@
       }
     },
     "android": {
+      "package": "com.theology26.mbgsmartlogistics",
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#030712"
