@@ -3,9 +3,18 @@
 // ============================================================================
 
 import { Platform } from 'react-native';
+import Constants from 'expo-constants';
 
-// Override via .env: EXPO_PUBLIC_BACKEND_URL / EXPO_PUBLIC_AI_URL (physical device: use LAN IP)
-const DEFAULT_HOST = Platform.OS === 'android' ? '10.0.2.2' : '127.0.0.1';
+// Get the packager's host IP address dynamically during development
+const getDevHostIp = () => {
+  const hostUri = Constants.expoConfig?.hostUri || Constants.manifest?.hostUri;
+  if (hostUri) {
+    return hostUri.split(':')[0];
+  }
+  return Platform.OS === 'android' ? '10.0.2.2' : '127.0.0.1';
+};
+
+const DEFAULT_HOST = getDevHostIp();
 
 export const API_CONFIG = {
   BACKEND_URL: process.env.EXPO_PUBLIC_BACKEND_URL || `http://${DEFAULT_HOST}:8080`,
